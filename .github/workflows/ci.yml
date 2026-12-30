@@ -1,0 +1,31 @@
+name: CI Quality Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check project.txt exists and is non-empty
+        run: |
+          test -s project.txt
+          grep -q "^TITLE: " project.txt
+          grep -q "^STATUS: " project.txt
+
+      - name: Check for trailing spaces and secret markers
+        run: |
+          if grep -n '[[:space:]]$' project.txt; then
+            echo "Trailing whitespace found"
+            exit 1
+          fi
+          if grep -nE 'API_KEY=' project.txt; then
+            echo "Secret marker found"
+            exit 1
+          fi
